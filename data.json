@@ -9,8 +9,8 @@
     "tight_threshold_ratio": 0.85
   },
   "affiliate_links": {
-    "cloud_gpu_url": "https://example.com/cloud-gpu",
-    "cloud_gpu_label": "Rent a cloud GPU instead",
+    "cloud_gpu_url": "https://cloud.vast.ai/?ref_id=947009",
+    "cloud_gpu_label": "Rent a cloud GPU on Vast.ai",
     "hardware_upgrade_url": "https://example.com/gpu-deals",
     "hardware_upgrade_label": "Compare high-VRAM GPUs"
   },
