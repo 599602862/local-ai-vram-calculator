@@ -2,7 +2,7 @@
   "last_updated": "2026-12-28",
   "site": {
     "name": "Local AI VRAM & Quantization Calculator",
-    "base_url": "https://example.com/"
+    "base_url": "https://local-ai-vram-calculator.pages.dev/"
   },
   "settings": {
     "base_overhead_gb": 1.2,
