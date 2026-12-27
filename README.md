@@ -48,7 +48,7 @@ python3 -m http.server 8000
 - [ ] Replace `https://example.com` with your domain in `index.html` (canonical/OG),
       `about.html`, `privacy.html`, `sitemap.xml`, `robots.txt`, and `data.json` (`site.base_url`).
 - [ ] Replace affiliate placeholder URLs in `data.json` (`affiliate_links`).
-- [ ] Replace `contact@example.com` in `about.html` / `privacy.html`.
+- [ ] Replace `599602862@qq.com` in `about.html` / `privacy.html`.
 - [ ] Paste ad code into the `AD_SLOT_TOP` / `AD_SLOT_BOTTOM` containers in
       `index.html` and remove their `hidden` class when AdSense is approved.
 - [ ] Run `python3 validate_data.py`.
