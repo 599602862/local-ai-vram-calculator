@@ -130,7 +130,8 @@ function render() {
     const tips = lowerQuantSuggestion();
     html = "<strong>Tight fit — " + Math.round(ratio * 100) + "% of VRAM.</strong> It may load, but fragmentation, a browser, or a bigger batch can trigger out-of-memory errors." +
       (tips.length ? " Safer options: " + tips.join("; ") + "." : "");
-    affiliate.classList.add("hidden");
+    affiliate.classList.remove("hidden");
+    $("affiliate-pitch").textContent = "Want to run it without compromises? Rent a bigger GPU by the hour on Vast.ai (24GB RTX 3090/4090s often go for ~$0.25–$0.40/hr) and test the full-precision version before deciding on a hardware upgrade.";
   } else {
     bar.className = "h-full bg-red-500 transition-all duration-300";
     cls = "border-red-500/60 bg-red-500/10 text-red-100";
@@ -139,6 +140,11 @@ function render() {
       fmt(r.total) + " GB but only " + fmt(cap.total) + " GB is usable." +
       (tips.length ? " Try: " + tips.join("; ") + " — or run it on a bigger GPU:" : " Run it on a bigger GPU:");
     affiliate.classList.remove("hidden");
+    const need = r.total;
+    const rentTier = need <= 24 ? "a 24GB RTX 3090/4090" : need <= 48 ? "a 48GB RTX 6000 Ada / A6000" : "an 80GB A100/H100";
+    const rentPrice = need <= 24 ? "~$0.25–$0.40/hr" : need <= 48 ? "~$0.60–$1.00/hr" : "~$1.50–$2.50/hr";
+    const upgradeCost = cap.total <= 12 ? "$600+" : cap.total <= 16 ? "$900+" : "$1,500+";
+    $("affiliate-pitch").textContent = "You are short by " + fmt(r.total - cap.total) + " GB VRAM. Instead of spending " + upgradeCost + " upgrading your GPU right now, rent " + rentTier + " on Vast.ai for " + rentPrice + " to test this model immediately — pay only for the hours you use.";
   }
   verdict.className = "mt-4 rounded-xl border p-3 text-sm " + cls;
   verdict.innerHTML = html;

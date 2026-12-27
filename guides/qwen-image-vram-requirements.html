@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qwen-Image VRAM Requirements for ComfyUI | Local AI VRAM Calculator</title>
+<meta name="description" content="How much VRAM Qwen-Image needs at FP16, FP8 and GGUF Q4.">
+<link rel="canonical" href="https://local-ai-vram-calculator.pages.dev/guides/qwen-image-vram-requirements">
+<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;line-height:1.65}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}h1{font-size:1.9rem;line-height:1.25}h2{margin-top:2em}
+a{color:#4ade80}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95rem}
+td,th{border:1px solid #334155;padding:8px 10px;text-align:left}th{background:#1b2336}
+.cta{display:block;text-align:center;background:#22c55e;color:#0f172a;font-weight:700;padding:14px;border-radius:10px;text-decoration:none;margin:20px 0}
+.card{background:#1b2336;border:1px solid #334155;border-radius:12px;padding:16px;margin:20px 0}
+small{color:#94a3b8}.yes{color:#4ade80}.tight{color:#facc15}.no{color:#f87171}</style></head><body><main>
+<p><a href="/">← VRAM Calculator</a> · <a href="/guides/">All guides</a></p>
+<h1>Qwen-Image VRAM Requirements for ComfyUI</h1>
+<a class="cta" href="/?mode=media&gpu=rtx-4070-12&vram=12&mmodel=qwen-image&precision=fp8&tier=img-1024&offload=1">Test your GPU in the calculator →</a>
+<p>Qwen-Image is a 20B MMDiT with a large text encoder: FP8 + encoder offload fits 12–16GB, FP16 wants 32GB+. For 8GB cards, Z-Image Turbo class models are the realistic option.</p><h2>Estimated VRAM by precision</h2><table><tr><th>Model</th><th>Precision</th><th>Est. VRAM (offload on)</th></tr><tr><td>Qwen-Image</td><td>FP16</td><td>37.2 GB</td></tr><tr><td>Qwen-Image</td><td>FP8</td><td>20.2 GB</td></tr><tr><td>Qwen-Image</td><td>GGUF-Q4</td><td>13.7 GB</td></tr><tr><td>Z-Image Turbo</td><td>FP8</td><td>8.4 GB</td></tr></table><p>Estimates assume text-encoder CPU offload and ~1.2 GB runtime overhead. Higher resolution or more frames increase the latent buffer — test your exact setup in the calculator.</p>
+<div class="card"><h2>Don't want to downgrade quantization?</h2>
+<p>Rent a 24GB RTX 3090/4090 on Vast.ai for ~$0.25–$0.40/hr and run the full model today — pay only for the hours you use, instead of spending $600+ on a GPU upgrade.</p>
+<a class="cta" href="https://cloud.vast.ai/?ref_id=947009" target="_blank" rel="sponsored noopener">Rent a cloud GPU on Vast.ai</a>
+<small>Affiliate Disclosure: this is an affiliate link. If you rent through it, we may earn a commission at no extra cost to you. VRAM estimates are approximate — always check the model card.</small></div>
+<p><small>Data last updated 2026-12-28. Estimates include weights + KV cache / text encoder + ~1.2 GB runtime overhead.</small></p>
+</main></body></html>
