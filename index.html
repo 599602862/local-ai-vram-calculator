@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local AI VRAM &amp; Quantization Calculator — LLM, Flux, SDXL &amp; Video Gen</title>
+<meta name="description" content="Free VRAM calculator for local AI: estimate GPU memory for GGUF/FP8 LLMs (Qwen, DeepSeek, Llama, Gemma) and ComfyUI image/video models (Flux, SDXL, Wan, HunyuanVideo) before you download.">
+<link rel="canonical" href="https://example.com/">
+<meta property="og:title" content="Local AI VRAM &amp; Quantization Calculator">
+<meta property="og:description" content="Will it fit on your GPU? Estimate VRAM for local LLMs and ComfyUI diffusion/video models in seconds.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/">
+<meta name="twitter:card" content="summary">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { ink:'#0F172A', card:'#1B2336', muted2:'#272F42', line:'#334155', accent:'#22C55E' },
+  fontFamily: { sans:['"IBM Plex Sans"','system-ui','sans-serif'], mono:['"JetBrains Mono"','ui-monospace','monospace'] }
+}}};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Critical fallback so the tool stays usable if the Tailwind CDN is unreachable */
+  *{box-sizing:border-box}
+  body{background:#0F172A;color:#F1F5F9;margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif}
+  a{color:#4ADE80}
+  .hidden{display:none!important}
+  table{border-collapse:collapse;max-width:100%}
+  .field{width:100%;min-height:44px;border-radius:.65rem;border:1px solid #334155;background:#0B1220;color:#F8FAFC;padding:.55rem .75rem}
+  .field:focus{outline:2px solid #22C55E;outline-offset:1px}
+  select.field{appearance:auto}
+  input[type=range]{accent-color:#22C55E;width:100%;min-height:44px}
+  .tab-btn{min-height:44px}
+  .preset-btn{min-height:44px}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Local AI VRAM & Quantization Calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Estimate GPU VRAM for local LLMs (GGUF, FP8, EXL2) and ComfyUI image/video generation models (Flux, SDXL, Wan, HunyuanVideo)."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How much VRAM do I need to run a 7B or 8B LLM locally?","acceptedAnswer":{"@type":"Answer","text":"An 8B model at Q4_K_M needs about 4.9 GB for weights. With an 8K context, Q8 KV cache and roughly 1.2 GB of system overhead, the total is around 6.5-7 GB, so it fits comfortably on an 8 GB GPU. At Q8_0 the same model needs about 8.5 GB for weights alone and will not fit on 8 GB."}},
+{"@type":"Question","name":"Can I run Flux.1 Dev on a 12GB GPU in ComfyUI?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the FP8 or GGUF Q4 version of the model and the T5-XXL text encoder offloaded to system RAM (or an FP8/GGUF text encoder). FP16 Flux.1 Dev plus FP16 text encoders needs well over 20 GB and will run out of memory on 12 GB."}},
+{"@type":"Question","name":"What is the difference between Q4_K_M, Q6_K and Q8_0?","acceptedAnswer":{"@type":"Answer","text":"Q8_0 uses about 8.5 bits per weight (near-lossless), Q6_K about 6.6, and Q4_K_M about 4.85. Q4_K_M is the usual size/quality sweet spot."}},
+{"@type":"Question","name":"How much VRAM does KV cache use at 32K or 128K context?","acceptedAnswer":{"@type":"Answer","text":"KV cache grows linearly with context. A typical 8B model uses roughly 0.13 GB per 1K tokens at FP16, so 32K context adds about 4.2 GB and 128K adds about 17 GB. Enabling Q8 KV cache quantization halves those numbers with minimal quality impact."}},
+{"@type":"Question","name":"Can I run Wan or HunyuanVideo on a 16GB or 24GB GPU?","acceptedAnswer":{"@type":"Answer","text":"On 24 GB, Wan 2.1/2.2 14B at FP8 with text-encoder offload is realistic at 720p. On 16 GB, use GGUF Q4 weights, offload the text encoder, and keep clips at 480p with fewer frames, or choose a smaller model such as Wan 1.3B or LTX-Video."}}
+]}
+</script>
+</head>
+<body class="text-slate-100 font-sans antialiased">
+<header class="border-b border-line/60">
+  <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+    <a href="./" class="font-mono font-bold text-lg tracking-tight">VRAM<span class="text-accent">.</span>calc</a>
+    <nav class="flex gap-5 text-sm text-slate-300" aria-label="Site">
+      <a class="hover:text-white" href="#calculator">Calculator</a>
+      <a class="hover:text-white" href="#guide">Guide</a>
+      <a class="hover:text-white" href="#faq">FAQ</a>
+      <a class="hover:text-white" href="about.html">About</a>
+      <a class="hover:text-white" href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4">
+  <section class="pt-10 pb-6 text-center">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Local AI VRAM &amp; Quantization Calculator</h1>
+    <p class="mt-3 text-slate-300 max-w-2xl mx-auto">Will it fit on your GPU? Estimate memory for local LLMs (GGUF / FP8 / EXL2) and ComfyUI image &amp; video models (Flux, SDXL, Wan, HunyuanVideo) — before you download 20&nbsp;GB of weights.</p>
+    <div id="presets" class="mt-6 flex flex-wrap justify-center gap-2" aria-label="Quick presets"></div>
+  </section>
+
+  <!-- AD_SLOT_TOP -->
+  <div id="ad-slot-top" class="hidden" aria-hidden="true"><!-- Reserved ad container: paste ad code here. Kept hidden so the layout has no empty gap before ads are enabled. --></div>
+
+  <section id="calculator" class="grid lg:grid-cols-5 gap-5 items-start pb-4">
+    <div class="lg:col-span-3 bg-card border border-line rounded-2xl p-5">
+      <div class="grid grid-cols-2 gap-2 p-1 bg-ink rounded-xl border border-line" role="tablist" aria-label="Calculator mode">
+        <button id="tab-llm" role="tab" aria-selected="true" class="tab-btn rounded-lg font-semibold bg-accent text-ink">Local LLM</button>
+        <button id="tab-media" role="tab" aria-selected="false" class="tab-btn rounded-lg font-semibold text-slate-300">Image &amp; Video Gen</button>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 mt-5">
+        <div>
+          <label for="gpu-select" class="block text-sm font-medium mb-1">GPU</label>
+          <select id="gpu-select" class="field"></select>
+          <p id="gpu-note" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <div>
+          <label for="vram-input" class="block text-sm font-medium mb-1">VRAM per GPU (GB)</label>
+          <input id="vram-input" type="number" min="1" max="1024" step="0.5" class="field font-mono">
+          <p class="text-xs text-slate-400 mt-1">Pick a GPU or type any size manually.</p>
+        </div>
+      </div>
+
+      <!-- LLM panel -->
+      <div id="panel-llm" class="mt-2">
+        <div class="grid sm:grid-cols-2 gap-4 mt-3">
+          <div>
+            <label for="llm-model" class="block text-sm font-medium mb-1">Model</label>
+            <select id="llm-model" class="field"></select>
+          </div>
+          <div>
+            <label for="llm-quant" class="block text-sm font-medium mb-1">Quantization</label>
+            <select id="llm-quant" class="field"></select>
+          </div>
+          <div>
+            <label for="gpu-count" class="block text-sm font-medium mb-1">GPU count</label>
+            <select id="gpu-count" class="field">
+              <option value="1">1 GPU</option><option value="2">2 GPUs</option>
+              <option value="3">3 GPUs</option><option value="4">4 GPUs</option>
+            </select>
+          </div>
+          <div>
+            <label for="kv-select" class="block text-sm font-medium mb-1">KV cache</label>
+            <select id="kv-select" class="field"></select>
+          </div>
+        </div>
+        <div class="mt-4">
+          <label for="ctx-slider" class="block text-sm font-medium mb-1">Context length: <span id="ctx-label" class="font-mono text-accent">8K</span></label>
+          <input id="ctx-slider" type="range" min="0" max="5" step="1" value="1" aria-describedby="ctx-help">
+          <div class="flex justify-between text-xs text-slate-400 font-mono"><span>4K</span><span>8K</span><span>16K</span><span>32K</span><span>64K</span><span>128K</span></div>
+          <p id="ctx-help" class="text-xs text-slate-400 mt-1">KV cache grows linearly with context — long context is often what pushes a model out of VRAM.</p>
+        </div>
+        <p id="llm-note" class="text-xs text-slate-400 mt-3"></p>
+      </div>
+
+      <!-- Media panel -->
+      <div id="panel-media" class="mt-2 hidden">
+        <div class="grid sm:grid-cols-2 gap-4 mt-3">
+          <div>
+            <label for="media-model" class="block text-sm font-medium mb-1">Model (ComfyUI / Diffusion)</label>
+            <select id="media-model" class="field"></select>
+          </div>
+          <div>
+            <label for="media-precision" class="block text-sm font-medium mb-1">Weight precision</label>
+            <select id="media-precision" class="field"></select>
+          </div>
+          <div>
+            <label for="media-tier" class="block text-sm font-medium mb-1">Resolution / frames</label>
+            <select id="media-tier" class="field"></select>
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="flex items-center gap-3 cursor-pointer min-h-[44px]">
+              <input id="offload-toggle" type="checkbox" class="w-5 h-5 accent-green-500">
+              <span class="text-sm font-medium">Offload Text Encoder / CLIP to RAM (CPU offload)</span>
+            </label>
+          </div>
+        </div>
+        <p id="media-note" class="text-xs text-slate-400 mt-3"></p>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button id="copy-link" class="min-h-[44px] px-4 rounded-lg bg-accent text-ink font-semibold hover:brightness-110">Copy Share Link</button>
+        <span id="copy-status" class="text-sm text-slate-300 self-center" aria-live="polite"></span>
+      </div>
+      <p id="load-error" class="hidden mt-4 text-sm text-red-300">Could not load data.json. If you opened this file directly from disk, serve the folder over HTTP instead (for example <span class="font-mono">python3 -m http.server</span>) — browsers block fetch() on file:// pages.</p>
+    </div>
+
+    <!-- Result -->
+    <div class="lg:col-span-2 bg-card border border-line rounded-2xl p-5 lg:sticky lg:top-4">
+      <h2 class="font-semibold text-lg">Estimated VRAM</h2>
+      <div class="mt-3 flex items-baseline gap-2">
+        <span id="result-total" class="font-mono text-4xl font-bold">–</span>
+        <span id="result-capacity" class="text-slate-400 text-sm">of – GB</span>
+      </div>
+      <div class="mt-3 h-4 rounded-full bg-ink border border-line overflow-hidden" role="progressbar" aria-label="VRAM usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="result-bar-wrap">
+        <div id="result-bar" class="h-full bg-accent transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div id="result-verdict" class="mt-4 rounded-xl border p-3 text-sm" aria-live="polite">Loading data…</div>
+      <dl id="result-breakdown" class="mt-4 space-y-2 text-sm"></dl>
+      <div id="affiliate-box" class="hidden mt-5 space-y-2">
+        <a id="affiliate-cloud" href="#" target="_blank" rel="sponsored noopener" class="block text-center min-h-[44px] leading-[44px] rounded-lg bg-accent text-ink font-semibold hover:brightness-110"></a>
+        <a id="affiliate-hardware" href="#" target="_blank" rel="sponsored noopener" class="block text-center min-h-[44px] leading-[44px] rounded-lg border border-line font-semibold hover:bg-muted2"></a>
+        <p class="text-[11px] leading-snug text-slate-500">Affiliate Disclosure: links above may be affiliate links. If you rent or buy through them, we may earn a commission at no extra cost to you. Estimates are approximate — always check the model card.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AD_SLOT_BOTTOM -->
+  <div id="ad-slot-bottom" class="hidden" aria-hidden="true"><!-- Reserved ad container: paste ad code here. Kept hidden so the layout has no empty gap before ads are enabled. --></div>
+
+  <article id="guide" class="max-w-3xl mx-auto py-10 text-slate-300 leading-relaxed">
+    <h2 class="text-2xl font-bold text-white">How this VRAM estimate works</h2>
+    <p class="mt-3">Every local AI model must fit three things into GPU memory: the <strong class="text-white">weights</strong>, the <strong class="text-white">working memory</strong> used while it runs, and a fixed slice taken by the driver and desktop. This calculator adds those parts up with transparent formulas.</p>
+    <p class="mt-3">For an LLM, weight memory is <span class="font-mono text-slate-100">parameters × bits-per-weight ÷ 8</span>. A 14B model needs about 28&nbsp;GB at FP16, 14.9&nbsp;GB at Q8_0, but only about 8.5&nbsp;GB at Q4_K_M. On top sits the <strong class="text-white">KV cache</strong>, which grows linearly with context: a typical 8B model uses roughly 0.13&nbsp;GB per 1K tokens at FP16, so 128K context can add more memory than the weights. Q8 KV cache halves that cost with minimal quality loss.</p>
+    <p class="mt-3">For ComfyUI image/video models, the parts are the diffusion weights at your chosen precision (large DiT blocks are streamed, so peak resident weights can be below checkpoint size), the <strong class="text-white">text encoder</strong> (T5-XXL alone is about 9.8&nbsp;GB at FP16), and a VAE/latent buffer that scales with resolution and frame count. Offloading the text encoder to system RAM removes it from VRAM at the cost of a few seconds per prompt — the single most effective trick on 12–16&nbsp;GB cards. Both modes add a <strong class="text-white">1.2&nbsp;GB base overhead</strong> for driver and runtime.</p>
+
+    <h3 class="text-xl font-bold text-white mt-8">What can each GPU size run? Quick reference</h3>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-sm border border-line rounded-xl overflow-hidden">
+        <thead><tr class="bg-muted2 text-left text-white"><th class="p-3">VRAM</th><th class="p-3">Local LLM</th><th class="p-3">Image / video (ComfyUI)</th></tr></thead>
+        <tbody class="[&>tr]:border-t [&>tr]:border-line">
+          <tr><td class="p-3 font-mono">8 GB</td><td class="p-3">7–8B at Q4_K_M, 8K context</td><td class="p-3">SDXL FP16; Flux GGUF Q4 with offload</td></tr>
+          <tr><td class="p-3 font-mono">12 GB</td><td class="p-3">14B at Q4_K_M or 8B at Q8_0</td><td class="p-3">Flux.1 FP8 with text-encoder offload</td></tr>
+          <tr><td class="p-3 font-mono">16 GB</td><td class="p-3">24–32B at Q4_K_M, moderate context</td><td class="p-3">Flux FP8 comfortably; Wan 14B GGUF at 480p</td></tr>
+          <tr><td class="p-3 font-mono">24 GB</td><td class="p-3">32B at Q6_K/Q8_0; 70B at Q3–Q4</td><td class="p-3">Flux FP16; Wan/HunyuanVideo FP8 at 720p</td></tr>
+          <tr><td class="p-3 font-mono">32 GB+</td><td class="p-3">70B at Q4_K_M with long context</td><td class="p-3">Video models at 720p–1080p, larger batches</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">Treat these as planning numbers: fragmentation, batch size, LoRAs and framework differences can move real usage by 10–20%. Within about 15% of your limit, expect occasional out-of-memory errors. On Apple Silicon, unified memory is shared with macOS, so this tool counts only about 75% of it as safely usable.</p>
+
+    <h2 id="faq" class="text-2xl font-bold text-white mt-10">Frequently asked questions</h2>
+    <div class="mt-4 space-y-4">
+      <div><h3 class="font-semibold text-white">How much VRAM do I need to run a 7B or 8B LLM locally?</h3>
+      <p class="mt-1">An 8B model at Q4_K_M needs about 4.9&nbsp;GB for weights; with 8K context, Q8 KV cache and overhead, roughly 6.5–7&nbsp;GB total — comfortable on 8&nbsp;GB. At Q8_0, weights alone need about 8.5&nbsp;GB.</p></div>
+      <div><h3 class="font-semibold text-white">Can I run Flux.1 Dev on a 12GB GPU in ComfyUI?</h3>
+      <p class="mt-1">Yes, with the FP8 or GGUF Q4 version of the model and the T5-XXL text encoder offloaded to system RAM (or an FP8/GGUF text encoder). FP16 Flux.1 Dev plus FP16 text encoders needs well over 20&nbsp;GB and will run out of memory on 12&nbsp;GB.</p></div>
+      <div><h3 class="font-semibold text-white">What is the difference between Q4_K_M, Q6_K and Q8_0?</h3>
+      <p class="mt-1">Q8_0 uses about 8.5 bits per weight (near-lossless), Q6_K about 6.6, and Q4_K_M about 4.85. Q4_K_M is the usual size/quality sweet spot.</p></div>
+      <div><h3 class="font-semibold text-white">How much VRAM does KV cache use at 32K or 128K context?</h3>
+      <p class="mt-1">KV cache grows linearly with context. A typical 8B model uses roughly 0.13&nbsp;GB per 1K tokens at FP16, so 32K context adds about 4.2&nbsp;GB and 128K adds about 17&nbsp;GB. Enabling Q8 KV cache quantization halves those numbers with minimal quality impact.</p></div>
+      <div><h3 class="font-semibold text-white">Can I run Wan or HunyuanVideo on a 16GB or 24GB GPU?</h3>
+      <p class="mt-1">On 24&nbsp;GB, Wan 2.1/2.2 14B at FP8 with text-encoder offload is realistic at 720p. On 16&nbsp;GB, use GGUF Q4 weights, offload the text encoder, and keep clips at 480p with fewer frames, or choose a smaller model such as Wan 1.3B or LTX-Video.</p></div>
+    </div>
+  </article>
+</main>
+
+<footer class="border-t border-line/60">
+  <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap gap-x-6 gap-y-2 items-center justify-between text-sm text-slate-400">
+    <span>Data last updated: <span id="last-updated" class="font-mono">…</span></span>
+    <nav class="flex gap-5" aria-label="Footer">
+      <a class="hover:text-white" href="about.html">About</a>
+      <a class="hover:text-white" href="privacy.html">Privacy Policy</a>
+    </nav>
+    <span>Estimates only — always check the model card.</span>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

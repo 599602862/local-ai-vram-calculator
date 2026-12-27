@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Local AI VRAM &amp; Quantization Calculator</title>
+<meta name="description" content="About the Local AI VRAM & Quantization Calculator: why it exists, how estimates are calculated, and how to report corrections.">
+<link rel="canonical" href="https://example.com/about.html">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#0F172A] text-slate-200 antialiased" style="font-family:'IBM Plex Sans',system-ui,sans-serif">
+<main class="max-w-3xl mx-auto px-4 py-10 leading-relaxed">
+  <p><a href="./" class="text-green-400 hover:underline">← Back to the calculator</a></p>
+  <h1 class="text-3xl font-bold text-white mt-4">About this tool</h1>
+  <p class="mt-4">“Will it fit on my GPU?” is the first question everyone asks before downloading a local AI model — and the answer is rarely on the model card. Weights are only part of the story: KV cache at long context, a 9.8&nbsp;GB T5-XXL text encoder, VAE buffers at high resolution, and plain driver overhead are what actually cause out-of-memory crashes.</p>
+  <p class="mt-3">This calculator adds those pieces up with transparent formulas for two common cases: local LLMs in GGUF/FP8/EXL2 form (Qwen, DeepSeek, Llama, Gemma, Mistral and more), and ComfyUI image/video generation models (Flux, SDXL, SD3.5, Wan, HunyuanVideo and more). Pick your GPU, model and quantization, and you get a green/yellow/red verdict with a full breakdown — plus a shareable link you can paste into Reddit or Discord threads.</p>
+
+  <h2 class="text-xl font-bold text-white mt-8">How accurate are the estimates?</h2>
+  <p class="mt-2">They are planning estimates, typically within about 10–20% of real usage. Actual memory depends on the runtime (llama.cpp, EXL2, vLLM, ComfyUI), batch size, LoRAs, ControlNet, upscalers, memory fragmentation and whatever else is using your GPU. If a configuration lands in the yellow zone, plan one step down in quantization, context or resolution. Always check the official model card before a large download or a hardware purchase.</p>
+
+  <h2 class="text-xl font-bold text-white mt-8">Data and updates</h2>
+  <p class="mt-2">GPU specifications, model sizes, quantization parameters and links are maintained in a single open data file (<span class="font-mono">data.json</span>) so corrections are easy to review. The footer of the calculator shows when the data was last updated.</p>
+
+  <h2 class="text-xl font-bold text-white mt-8">Corrections and requests</h2>
+  <p class="mt-2">Found a wrong number, or want a model or GPU added? Contact <span class="font-mono">contact@example.com</span> (replace with your real contact address before launch) with the model name and a link to its official card.</p>
+
+  <h2 class="text-xl font-bold text-white mt-8">Disclosure</h2>
+  <p class="mt-2">This site may contain affiliate links to cloud GPU providers and hardware retailers, and may display third-party advertising. See the <a class="text-green-400 hover:underline" href="privacy.html">Privacy Policy</a> for details. Model and GPU names are trademarks of their respective owners; this tool is not affiliated with NVIDIA, AMD, Apple, OpenAI, Google, Meta, Alibaba, DeepSeek or Black Forest Labs.</p>
+</main>
+<footer class="border-t border-slate-700/60">
+  <div class="max-w-3xl mx-auto px-4 py-6 flex gap-5 text-sm text-slate-400">
+    <a class="hover:text-white" href="./">Calculator</a>
+    <a class="hover:text-white" href="about.html">About</a>
+    <a class="hover:text-white" href="privacy.html">Privacy Policy</a>
+  </div>
+</footer>
+</body>
+</html>

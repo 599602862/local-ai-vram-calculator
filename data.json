@@ -1,0 +1,831 @@
+{
+  "last_updated": "2026-12-28",
+  "site": {
+    "name": "Local AI VRAM & Quantization Calculator",
+    "base_url": "https://example.com/"
+  },
+  "settings": {
+    "base_overhead_gb": 1.2,
+    "tight_threshold_ratio": 0.85
+  },
+  "affiliate_links": {
+    "cloud_gpu_url": "https://example.com/cloud-gpu",
+    "cloud_gpu_label": "Rent a cloud GPU instead",
+    "hardware_upgrade_url": "https://example.com/gpu-deals",
+    "hardware_upgrade_label": "Compare high-VRAM GPUs"
+  },
+  "quantizations": [
+    {
+      "id": "fp16",
+      "label": "FP16 / BF16",
+      "bpw": 16.0,
+      "note": "Full precision"
+    },
+    {
+      "id": "q8_0",
+      "label": "Q8_0",
+      "bpw": 8.5,
+      "note": "Near-lossless"
+    },
+    {
+      "id": "q6_k",
+      "label": "Q6_K",
+      "bpw": 6.59,
+      "note": "Very high quality"
+    },
+    {
+      "id": "q4_k_m",
+      "label": "Q4_K_M",
+      "bpw": 4.85,
+      "note": "Best size/quality balance for most users"
+    },
+    {
+      "id": "iq3_xs",
+      "label": "IQ3_XS",
+      "bpw": 3.3,
+      "note": "Aggressive; visible quality loss on small models"
+    }
+  ],
+  "kv_cache_options": [
+    {
+      "id": "fp16",
+      "label": "FP16 KV cache",
+      "factor": 1.0
+    },
+    {
+      "id": "q8",
+      "label": "Q8 KV cache (half size)",
+      "factor": 0.5
+    }
+  ],
+  "media_precisions": [
+    {
+      "id": "fp16",
+      "label": "FP16 / BF16",
+      "bytes_per_param": 2.0
+    },
+    {
+      "id": "fp8",
+      "label": "FP8",
+      "bytes_per_param": 1.0
+    },
+    {
+      "id": "gguf-q4",
+      "label": "GGUF Q4",
+      "bytes_per_param": 0.62
+    }
+  ],
+  "workload_tiers": [
+    {
+      "id": "img-512",
+      "label": "512 × 512",
+      "type": "image",
+      "buffer_scale": 0.35
+    },
+    {
+      "id": "img-768",
+      "label": "768 × 768",
+      "type": "image",
+      "buffer_scale": 0.65
+    },
+    {
+      "id": "img-1024",
+      "label": "1024 × 1024",
+      "type": "image",
+      "buffer_scale": 1.0
+    },
+    {
+      "id": "img-1280",
+      "label": "1280 × 1280 / 1344 × 768",
+      "type": "image",
+      "buffer_scale": 1.45
+    },
+    {
+      "id": "img-1536",
+      "label": "1536 × 1536",
+      "type": "image",
+      "buffer_scale": 2.1
+    },
+    {
+      "id": "img-2048",
+      "label": "2048 × 2048 (upscale / hires)",
+      "type": "image",
+      "buffer_scale": 3.6
+    },
+    {
+      "id": "vid-480p-33",
+      "label": "480p · 33 frames",
+      "type": "video",
+      "buffer_scale": 0.5
+    },
+    {
+      "id": "vid-480p-81",
+      "label": "480p · 81 frames",
+      "type": "video",
+      "buffer_scale": 0.9
+    },
+    {
+      "id": "vid-720p-49",
+      "label": "720p · 49 frames",
+      "type": "video",
+      "buffer_scale": 1.1
+    },
+    {
+      "id": "vid-720p-81",
+      "label": "720p · 81 frames",
+      "type": "video",
+      "buffer_scale": 1.6
+    },
+    {
+      "id": "vid-1080p-81",
+      "label": "1080p · 81 frames",
+      "type": "video",
+      "buffer_scale": 2.8
+    }
+  ],
+  "presets": [
+    {
+      "id": "preset-flux-12",
+      "label": "12GB GPU + Flux FP8",
+      "mode": "media",
+      "gpu_id": "rtx-4070-12",
+      "vram_gb": 12,
+      "model_id": "flux1-dev",
+      "precision_id": "fp8",
+      "tier_id": "img-1024",
+      "offload": true
+    },
+    {
+      "id": "preset-8b-8",
+      "label": "8GB GPU + 8B Q4",
+      "mode": "llm",
+      "gpu_id": "rtx-4060-8",
+      "vram_gb": 8,
+      "gpu_count": 1,
+      "model_id": "llama31-8b",
+      "quant_id": "q4_k_m",
+      "ctx_k": 8,
+      "kv_id": "q8"
+    },
+    {
+      "id": "preset-14b-16",
+      "label": "16GB GPU + 14B Q4",
+      "mode": "llm",
+      "gpu_id": "rtx-4070-ti-super-16",
+      "vram_gb": 16,
+      "gpu_count": 1,
+      "model_id": "qwen3-14b",
+      "quant_id": "q4_k_m",
+      "ctx_k": 32,
+      "kv_id": "fp16"
+    },
+    {
+      "id": "preset-video-24",
+      "label": "24GB GPU + Video Gen",
+      "mode": "media",
+      "gpu_id": "rtx-4090-24",
+      "vram_gb": 24,
+      "model_id": "wan21-14b",
+      "precision_id": "fp8",
+      "tier_id": "vid-720p-81",
+      "offload": true
+    }
+  ],
+  "gpus": [
+    {
+      "id": "rtx-3060-12",
+      "name": "NVIDIA RTX 3060 12GB",
+      "vram_gb": 12,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-3060-ti-8",
+      "name": "NVIDIA RTX 3060 Ti 8GB",
+      "vram_gb": 8,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-3070-8",
+      "name": "NVIDIA RTX 3070 8GB",
+      "vram_gb": 8,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-3080-10",
+      "name": "NVIDIA RTX 3080 10GB",
+      "vram_gb": 10,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-3080-12",
+      "name": "NVIDIA RTX 3080 12GB",
+      "vram_gb": 12,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-3090-24",
+      "name": "NVIDIA RTX 3090 24GB",
+      "vram_gb": 24,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-4060-8",
+      "name": "NVIDIA RTX 4060 8GB",
+      "vram_gb": 8,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-4060-ti-16",
+      "name": "NVIDIA RTX 4060 Ti 16GB",
+      "vram_gb": 16,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-4070-12",
+      "name": "NVIDIA RTX 4070 12GB",
+      "vram_gb": 12,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-4070-super-12",
+      "name": "NVIDIA RTX 4070 SUPER 12GB",
+      "vram_gb": 12,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-4070-ti-super-16",
+      "name": "NVIDIA RTX 4070 Ti SUPER 16GB",
+      "vram_gb": 16,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-4080-super-16",
+      "name": "NVIDIA RTX 4080 SUPER 16GB",
+      "vram_gb": 16,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-4090-24",
+      "name": "NVIDIA RTX 4090 24GB",
+      "vram_gb": 24,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-5060-ti-16",
+      "name": "NVIDIA RTX 5060 Ti 16GB",
+      "vram_gb": 16,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-5070-12",
+      "name": "NVIDIA RTX 5070 12GB",
+      "vram_gb": 12,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-5070-ti-16",
+      "name": "NVIDIA RTX 5070 Ti 16GB",
+      "vram_gb": 16,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-5080-16",
+      "name": "NVIDIA RTX 5080 16GB",
+      "vram_gb": 16,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rtx-5090-32",
+      "name": "NVIDIA RTX 5090 32GB",
+      "vram_gb": 32,
+      "vendor": "NVIDIA",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rx-6700-xt-12",
+      "name": "AMD RX 6700 XT 12GB",
+      "vram_gb": 12,
+      "vendor": "AMD",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rx-6800-xt-16",
+      "name": "AMD RX 6800 XT 16GB",
+      "vram_gb": 16,
+      "vendor": "AMD",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rx-7800-xt-16",
+      "name": "AMD RX 7800 XT 16GB",
+      "vram_gb": 16,
+      "vendor": "AMD",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rx-7900-xt-20",
+      "name": "AMD RX 7900 XT 20GB",
+      "vram_gb": 20,
+      "vendor": "AMD",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rx-7900-xtx-24",
+      "name": "AMD RX 7900 XTX 24GB",
+      "vram_gb": 24,
+      "vendor": "AMD",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rx-9060-xt-16",
+      "name": "AMD RX 9060 XT 16GB",
+      "vram_gb": 16,
+      "vendor": "AMD",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rx-9070-16",
+      "name": "AMD RX 9070 16GB",
+      "vram_gb": 16,
+      "vendor": "AMD",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rx-9070-xt-16",
+      "name": "AMD RX 9070 XT 16GB",
+      "vram_gb": 16,
+      "vendor": "AMD",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "rx-9070-gre-12",
+      "name": "AMD RX 9070 GRE 12GB",
+      "vram_gb": 12,
+      "vendor": "AMD",
+      "usable_ratio": 1.0,
+      "note": ""
+    },
+    {
+      "id": "apple-m1-16",
+      "name": "Apple M1 16GB unified memory",
+      "vram_gb": 16,
+      "vendor": "Apple",
+      "usable_ratio": 0.75,
+      "note": "Unified memory; calculator assumes ~75% is safely usable for models."
+    },
+    {
+      "id": "apple-m2-24",
+      "name": "Apple M2 24GB unified memory",
+      "vram_gb": 24,
+      "vendor": "Apple",
+      "usable_ratio": 0.75,
+      "note": "Unified memory; calculator assumes ~75% is safely usable for models."
+    },
+    {
+      "id": "apple-m3-max-48",
+      "name": "Apple M3 Max 48GB unified memory",
+      "vram_gb": 48,
+      "vendor": "Apple",
+      "usable_ratio": 0.75,
+      "note": "Unified memory; calculator assumes ~75% is safely usable for models."
+    },
+    {
+      "id": "apple-m4-24",
+      "name": "Apple M4 24GB unified memory",
+      "vram_gb": 24,
+      "vendor": "Apple",
+      "usable_ratio": 0.75,
+      "note": "Unified memory; calculator assumes ~75% is safely usable for models."
+    },
+    {
+      "id": "apple-m4-pro-48",
+      "name": "Apple M4 Pro 48GB unified memory",
+      "vram_gb": 48,
+      "vendor": "Apple",
+      "usable_ratio": 0.75,
+      "note": "Unified memory; calculator assumes ~75% is safely usable for models."
+    },
+    {
+      "id": "apple-m4-max-64",
+      "name": "Apple M4 Max 64GB unified memory",
+      "vram_gb": 64,
+      "vendor": "Apple",
+      "usable_ratio": 0.75,
+      "note": "Unified memory; calculator assumes ~75% is safely usable for models."
+    },
+    {
+      "id": "apple-m4-max-128",
+      "name": "Apple M4 Max 128GB unified memory",
+      "vram_gb": 128,
+      "vendor": "Apple",
+      "usable_ratio": 0.75,
+      "note": "Unified memory; calculator assumes ~75% is safely usable for models."
+    }
+  ],
+  "llm_models": [
+    {
+      "id": "qwen3-4b",
+      "name": "Qwen3 4B",
+      "family": "Qwen",
+      "params_b": 4.0,
+      "kv_gb_per_1k_ctx": 0.1,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "qwen3-8b",
+      "name": "Qwen3 8B",
+      "family": "Qwen",
+      "params_b": 8.2,
+      "kv_gb_per_1k_ctx": 0.15,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "qwen3-14b",
+      "name": "Qwen3 14B",
+      "family": "Qwen",
+      "params_b": 14.8,
+      "kv_gb_per_1k_ctx": 0.17,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "qwen3-32b",
+      "name": "Qwen3 32B",
+      "family": "Qwen",
+      "params_b": 32.8,
+      "kv_gb_per_1k_ctx": 0.27,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "qwen3-30b-a3b",
+      "name": "Qwen3 30B-A3B (MoE)",
+      "family": "Qwen",
+      "params_b": 30.5,
+      "kv_gb_per_1k_ctx": 0.1,
+      "max_context_k": 128,
+      "note": "MoE: all weights must fit, even though only ~3B params are active per token."
+    },
+    {
+      "id": "qwen25-coder-7b",
+      "name": "Qwen2.5-Coder 7B",
+      "family": "Qwen",
+      "params_b": 7.6,
+      "kv_gb_per_1k_ctx": 0.06,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "qwen25-coder-32b",
+      "name": "Qwen2.5-Coder 32B",
+      "family": "Qwen",
+      "params_b": 32.5,
+      "kv_gb_per_1k_ctx": 0.27,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "llama31-8b",
+      "name": "Llama 3.1 8B",
+      "family": "Llama",
+      "params_b": 8.0,
+      "kv_gb_per_1k_ctx": 0.13,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "llama33-70b",
+      "name": "Llama 3.3 70B",
+      "family": "Llama",
+      "params_b": 70.6,
+      "kv_gb_per_1k_ctx": 0.34,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "llama4-scout",
+      "name": "Llama 4 Scout 109B (MoE)",
+      "family": "Llama",
+      "params_b": 109,
+      "kv_gb_per_1k_ctx": 0.2,
+      "max_context_k": 128,
+      "note": "MoE total parameter count; long-context KV grows quickly in practice."
+    },
+    {
+      "id": "deepseek-r1-distill-7b",
+      "name": "DeepSeek-R1-Distill-Qwen 7B",
+      "family": "DeepSeek",
+      "params_b": 7.6,
+      "kv_gb_per_1k_ctx": 0.06,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "deepseek-r1-distill-14b",
+      "name": "DeepSeek-R1-Distill-Qwen 14B",
+      "family": "DeepSeek",
+      "params_b": 14.8,
+      "kv_gb_per_1k_ctx": 0.2,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "deepseek-r1-distill-32b",
+      "name": "DeepSeek-R1-Distill-Qwen 32B",
+      "family": "DeepSeek",
+      "params_b": 32.8,
+      "kv_gb_per_1k_ctx": 0.27,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "deepseek-r1-671b",
+      "name": "DeepSeek-R1 671B (MoE)",
+      "family": "DeepSeek",
+      "params_b": 671,
+      "kv_gb_per_1k_ctx": 0.07,
+      "max_context_k": 128,
+      "note": "MLA keeps KV cache small, but total MoE weights are enormous; normally run across multiple GPUs or with CPU offload."
+    },
+    {
+      "id": "gemma3-4b",
+      "name": "Gemma 3 4B",
+      "family": "Gemma",
+      "params_b": 4.3,
+      "kv_gb_per_1k_ctx": 0.14,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "gemma3-12b",
+      "name": "Gemma 3 12B",
+      "family": "Gemma",
+      "params_b": 12.2,
+      "kv_gb_per_1k_ctx": 0.25,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "gemma3-27b",
+      "name": "Gemma 3 27B",
+      "family": "Gemma",
+      "params_b": 27.4,
+      "kv_gb_per_1k_ctx": 0.42,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "mistral-7b",
+      "name": "Mistral 7B v0.3",
+      "family": "Mistral",
+      "params_b": 7.2,
+      "kv_gb_per_1k_ctx": 0.13,
+      "max_context_k": 32,
+      "note": ""
+    },
+    {
+      "id": "mistral-small-24b",
+      "name": "Mistral Small 24B",
+      "family": "Mistral",
+      "params_b": 24,
+      "kv_gb_per_1k_ctx": 0.17,
+      "max_context_k": 128,
+      "note": ""
+    },
+    {
+      "id": "mixtral-8x7b",
+      "name": "Mixtral 8x7B (MoE)",
+      "family": "Mistral",
+      "params_b": 46.7,
+      "kv_gb_per_1k_ctx": 0.13,
+      "max_context_k": 32,
+      "note": "MoE total parameter count."
+    },
+    {
+      "id": "phi4-14b",
+      "name": "Phi-4 14B",
+      "family": "Phi",
+      "params_b": 14.7,
+      "kv_gb_per_1k_ctx": 0.21,
+      "max_context_k": 16,
+      "note": ""
+    },
+    {
+      "id": "gpt-oss-20b",
+      "name": "gpt-oss 20B (MoE)",
+      "family": "OpenAI",
+      "params_b": 21,
+      "kv_gb_per_1k_ctx": 0.08,
+      "max_context_k": 128,
+      "note": "MXFP4-native weights; GGUF estimates are approximate."
+    },
+    {
+      "id": "gpt-oss-120b",
+      "name": "gpt-oss 120B (MoE)",
+      "family": "OpenAI",
+      "params_b": 117,
+      "kv_gb_per_1k_ctx": 0.12,
+      "max_context_k": 128,
+      "note": "MXFP4-native weights; GGUF estimates are approximate."
+    },
+    {
+      "id": "command-r-35b",
+      "name": "Command R 35B",
+      "family": "Cohere",
+      "params_b": 35,
+      "kv_gb_per_1k_ctx": 0.25,
+      "max_context_k": 128,
+      "note": ""
+    }
+  ],
+  "media_models": [
+    {
+      "id": "flux1-dev",
+      "name": "FLUX.1 Dev",
+      "type": "image",
+      "params_b": 12,
+      "text_encoder_gb": 9.8,
+      "vae_buffer_gb": 1.3,
+      "note": "T5-XXL + CLIP text encoders are large; FP8/GGUF text encoders reduce this a lot.",
+      "resident_ratio": 0.78
+    },
+    {
+      "id": "flux1-schnell",
+      "name": "FLUX.1 Schnell",
+      "type": "image",
+      "params_b": 12,
+      "text_encoder_gb": 9.8,
+      "vae_buffer_gb": 1.3,
+      "note": "Same footprint as Dev; fewer steps, similar VRAM.",
+      "resident_ratio": 0.78
+    },
+    {
+      "id": "flux1-kontext",
+      "name": "FLUX.1 Kontext Dev",
+      "type": "image",
+      "params_b": 12,
+      "text_encoder_gb": 9.8,
+      "vae_buffer_gb": 1.3,
+      "note": "Image editing adds reference-image latents to the buffer.",
+      "resident_ratio": 0.78
+    },
+    {
+      "id": "sdxl",
+      "name": "SDXL 1.0",
+      "type": "image",
+      "params_b": 2.6,
+      "text_encoder_gb": 0.9,
+      "vae_buffer_gb": 0.8,
+      "note": ""
+    },
+    {
+      "id": "illustrious",
+      "name": "Illustrious / Pony (SDXL)",
+      "type": "image",
+      "params_b": 2.6,
+      "text_encoder_gb": 0.9,
+      "vae_buffer_gb": 0.8,
+      "note": ""
+    },
+    {
+      "id": "sd35-large",
+      "name": "Stable Diffusion 3.5 Large",
+      "type": "image",
+      "params_b": 8.1,
+      "text_encoder_gb": 9.8,
+      "vae_buffer_gb": 1.2,
+      "note": "Estimate includes the optional T5-XXL encoder.",
+      "resident_ratio": 0.9
+    },
+    {
+      "id": "sd35-medium",
+      "name": "Stable Diffusion 3.5 Medium",
+      "type": "image",
+      "params_b": 2.5,
+      "text_encoder_gb": 1.2,
+      "vae_buffer_gb": 0.9,
+      "note": ""
+    },
+    {
+      "id": "qwen-image",
+      "name": "Qwen-Image",
+      "type": "image",
+      "params_b": 20,
+      "text_encoder_gb": 14.0,
+      "vae_buffer_gb": 2.0,
+      "note": "Large diffusion transformer plus a vision-language text encoder.",
+      "resident_ratio": 0.85
+    },
+    {
+      "id": "z-image-turbo",
+      "name": "Z-Image Turbo",
+      "type": "image",
+      "params_b": 6,
+      "text_encoder_gb": 8.0,
+      "vae_buffer_gb": 1.2,
+      "note": ""
+    },
+    {
+      "id": "wan22-a14b",
+      "name": "Wan 2.2 T2V A14B",
+      "type": "video",
+      "params_b": 14,
+      "text_encoder_gb": 13.0,
+      "vae_buffer_gb": 3.2,
+      "note": "Two-expert MoE; ComfyUI loads experts sequentially in many workflows.",
+      "resident_ratio": 0.9
+    },
+    {
+      "id": "wan21-14b",
+      "name": "Wan 2.1 T2V 14B",
+      "type": "video",
+      "params_b": 14,
+      "text_encoder_gb": 13.0,
+      "vae_buffer_gb": 3.0,
+      "note": "",
+      "resident_ratio": 0.9
+    },
+    {
+      "id": "wan21-1-3b",
+      "name": "Wan 2.1 T2V 1.3B",
+      "type": "video",
+      "params_b": 1.3,
+      "text_encoder_gb": 13.0,
+      "vae_buffer_gb": 1.4,
+      "note": "Small DiT, but the UMT5 text encoder dominates unless offloaded or quantized."
+    },
+    {
+      "id": "hunyuan-video",
+      "name": "HunyuanVideo 13B",
+      "type": "video",
+      "params_b": 13,
+      "text_encoder_gb": 20.0,
+      "vae_buffer_gb": 3.4,
+      "note": "LLM-based text encoder is very large at FP16.",
+      "resident_ratio": 0.9
+    },
+    {
+      "id": "ltx-video",
+      "name": "LTX-Video 2B",
+      "type": "video",
+      "params_b": 2,
+      "text_encoder_gb": 9.8,
+      "vae_buffer_gb": 1.6,
+      "note": ""
+    },
+    {
+      "id": "cogvideox-5b",
+      "name": "CogVideoX 5B",
+      "type": "video",
+      "params_b": 5,
+      "text_encoder_gb": 9.8,
+      "vae_buffer_gb": 2.2,
+      "note": ""
+    }
+  ]
+}
