@@ -681,6 +681,15 @@
       "kv_gb_per_1k_ctx": 0.25,
       "max_context_k": 128,
       "note": ""
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4 35B-A3B (MoE)",
+      "family": "Qwen",
+      "params_b": 35,
+      "kv_gb_per_1k_ctx": 0.02,
+      "max_context_k": 1024,
+      "note": "35B core (3B active) + 20B n-gram table + 2B MTP. Estimates cover the 35B core on GPU; llama.cpp keeps the n-gram table in system RAM/SSD, so budget ~14-16 GB free RAM and a ~36 GB Q4_K_M download."
     }
   ],
   "media_models": [
@@ -826,6 +835,16 @@
       "text_encoder_gb": 9.8,
       "vae_buffer_gb": 2.2,
       "note": ""
+    },
+    {
+      "id": "ltx-2-5",
+      "name": "LTX-2.5 22B (video+audio)",
+      "type": "video",
+      "params_b": 22,
+      "text_encoder_gb": 15.4,
+      "vae_buffer_gb": 1.8,
+      "note": "22B DiT + Gemma 4 12B text encoder (15.4 GB INT8). Unload the encoder before sampling or the two phases stack; official guidance ranges 16-32 GB depending on quant/offload.",
+      "resident_ratio": 0.95
     }
   ]
 }
